@@ -4,6 +4,16 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The skill covers new server behavior: removing a task's last open blocker
+  returns it to `pending`, unsupported update fields are rejected, and unfiltered
+  lists put `in_progress` first with at most 200 tasks a page.
+- The skill warns that a transport error does not prove a write failed, so agents
+  check before retrying.
+
 ## [0.1.3] - 2026-10-03
 
 ### Changed

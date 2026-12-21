@@ -54,22 +54,27 @@ On a paid plan `get_standup()` is cheap opening context (`references/intelligenc
 |---|---|
 | `pending` | `in_progress`, `blocked`, `canceled` |
 | `in_progress` | `blocked`, `paused`, `completed`, `failed`, `canceled` |
-| `blocked` | `in_progress`, `completed`, `failed`, `canceled` |
+| `blocked` | `pending` (no open, failed or canceled blocker listed), `in_progress`, `completed`, `failed`, `canceled` |
 | `paused` | `in_progress`, `completed`, `failed`, `canceled` |
 | `completed` / `failed` / `canceled` | none (terminal) |
 | `feedback` | Used internally by Tasqr; it won't appear in your tasks |
 
-Every move from `pending`/`blocked` to a non-holding status, `canceled` included, needs an assignee; `pending` → `blocked` doesn't.
+Every move from `pending`/`blocked` to a non-holding status, `canceled` included, needs an assignee; moves between `pending` and `blocked` don't.
 
 **`paused` vs `blocked`.** `paused` = waiting on the user (put the question in `note`). `blocked` = waiting on something outside your control (CI, a deploy, another agent) instead of polling.
 
 **Blocking behavior.**
 - Adding an open `blocked_by` entry moves a `pending`/`in_progress` task to `blocked` by itself. Blocking on an already-finished task is rejected; max 90 blockers per task.
-- Explicit `status: "blocked"` with no `blocked_by` is allowed (for waits outside Tasqr) but **nothing auto-unblocks it**. When the wait ends, move it yourself straight to `in_progress` (with an assignee): `blocked` → `pending` is not valid.
+- Explicit `status: "blocked"` with no `blocked_by` is allowed (for waits outside Tasqr) but **nothing auto-unblocks it**. When the wait ends, move it yourself: `in_progress` (with an assignee) to start it, or `pending` to put it back in the queue.
+- Removing the last open blocker (`blocked_by: []`) returns a `blocked` task to `pending` in the same call; if every listed blocker had already finished, set `status: "pending"` yourself. An explicit `pending` is rejected while a listed blocker is open, failed or canceled. Drop a dependency only when it no longer applies, not to get past that error.
 - Auto-unblock, when all blockers are `completed`, returns the task to `pending` — even one that was `in_progress` when blocked — so move it to `in_progress` again to resume.
 - If a blocker `failed`, the dependent auto-fails; if `canceled`, it auto-cancels. Propagation is asynchronous: wait a few seconds before reading the dependent back.
 
 **Tags are replaced, not merged** on update: pass the full list, or `[]` to clear.
+
+**Unsupported update fields are rejected**, and nothing in the call is written. `parent_task_id` can only be set at creation, so decide the hierarchy before you create the tasks.
+
+**A transport error is not proof the write failed.** If Tasqr rejects the whole call, nothing was written; `partial: true` from `update_tasks` means the items before the failed one were applied. But `fetch failed`, a timeout or a dropped connection can arrive after the server applied everything. Check with `list_tasks` or `get_tasks` before retrying, or a repeated `create_tasks` leaves duplicates.
 
 ---
 
@@ -77,7 +82,7 @@ Every move from `pending`/`blocked` to a non-holding status, `canceled` included
 
 Create the task, move it to `in_progress` with your assignee, close it with a `note`. Put what the executor needs in `description` and `metadata`; use `priority` (1=critical, 5=low, default 3).
 
-**Plans go in one `create_tasks` call, never a loop.** One round trip, one write against rate limits, and a failed batch creates **nothing**, leaving no half-built plan. Wire dependencies with `ref` / `"ref:<name>"` in `blocked_by` (mixing real UUIDs is fine). **`ref:` resolves only in `blocked_by`, not in `parent_task_id`** — `parent_task_id` takes a real task id, so create the parent first and reuse its id. Same for closing: put every transition in one `update_tasks` call. The server topologically sorts a batch and rejects cycles.
+**Plans go in one `create_tasks` call, never a loop.** One round trip, one write against rate limits, and a batch that fails validation creates **nothing**, leaving no half-built plan. Wire dependencies with `ref` / `"ref:<name>"` in `blocked_by` (mixing real UUIDs is fine). **`ref:` resolves only in `blocked_by`, not in `parent_task_id`** — `parent_task_id` takes a real task id, so create the parent first and reuse its id. Same for closing: put every transition in one `update_tasks` call. The server topologically sorts a batch and rejects cycles.
 
 **Quota.** A batch of N counts N and is rejected whole if it would breach the limit. Check `get_quota()` before a large batch; if `remaining` is 0, stop and tell the user rather than retrying.
 
@@ -94,7 +99,7 @@ If the tag you want doesn't exist, prefer a close existing one; vocabularies are
 ### Reading back
 
 - `get_tasks` with **exactly one** id returns `history`; several ids return summaries without it. A missing id lands in `not_found`, not an error.
-- `list_tasks` items are lean; use `full=True` or `get_tasks` for description/metadata/output. A `cursor` only works with the exact parameters that produced it; on `Invalid pagination cursor`, restart from page 1. Unfiltered lists put open work first, so page 1 is the queue.
+- `list_tasks` items are lean; use `full=True` or `get_tasks` for description/metadata/output. A page holds at most 200, whatever `limit` you pass. A `cursor` only works with the exact parameters that produced it; on `Invalid pagination cursor`, restart from page 1. Unfiltered lists (without `full`) put open work first, `in_progress` ahead of `pending`; for the queue alone, filter `status="pending"`.
 - `search_tasks` returns `{"available": false}` if the org is client-encrypted or search isn't configured; fall back to `list_tasks` filters.
 
 ---
