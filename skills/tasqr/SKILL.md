@@ -48,7 +48,7 @@ On a paid plan `get_standup()` is cheap opening context (`references/intelligenc
 
 **A `note` is required to close** (`completed`, `failed`, `canceled`), per item. Write it for the next reader: `completed` — what was done and key decisions; `failed` — what failed, what was tried, what the next agent needs; `canceled` — why. Put results in `output`, which must be a JSON object (`{"summary": ...}`), not a string; `metadata` too.
 
-**No self-loops.** Re-sending the current status is an error; to change fields on an `in_progress` task, omit `status` (it also writes no history event).
+**No self-loops.** Re-sending the current status is an error; to change fields, omit `status`. Add a `note` without `status` to record progress in the task's history; field edits alone write no history event.
 
 | Status | Valid next states |
 |---|---|
@@ -74,7 +74,7 @@ Every move from `pending`/`blocked` to a non-holding status, `canceled` included
 
 **Unsupported update fields are rejected**, and nothing in the call is written. `parent_task_id` can only be set at creation, so decide the hierarchy before you create the tasks.
 
-**A transport error is not proof the write failed.** If Tasqr rejects the whole call, nothing was written; `partial: true` from `update_tasks` means the items before the failed one were applied. But `fetch failed`, a timeout or a dropped connection can arrive after the server applied everything. Check with `list_tasks` or `get_tasks` before retrying, or a repeated `create_tasks` leaves duplicates.
+After a dropped connection, check the task before repeating a write; if the error lists task ids, check those.
 
 ---
 
