@@ -86,6 +86,21 @@ Create the task, move it to `in_progress` with your assignee, close it with a `n
 
 **Quota.** A batch of N counts N and is rejected whole if it would breach the limit. Check `get_quota()` before a large batch; if `remaining` is 0, stop and tell the user rather than retrying.
 
+**Cost.** A task can carry a `cost`: what the AI work on it cost. Set one when the `update_tasks` description says the organization records costs, or when the user asks. Otherwise don't bring it up. Send it in the same item that closes the task:
+
+```python
+update_tasks(updates=[{"task_id": tid, "status": "completed", "note": "...",
+    "cost": {"amount": 4.18, "currency": "USD", "estimated": True, "session_ids": [session_id]}}])
+```
+
+- Count this task's work only, subagents included, and nothing already recorded on another task (child tasks too). If your session worked on several tasks, split its cost, or put it all on one.
+- It **replaces** the earlier cost; it doesn't merge. Read the task first and add what other sessions recorded. If your session id is already listed, the amount already includes your session.
+- Use the organization's currency (`get_profile()["cost_settings"]`). Never relabel an amount in another currency or guess an exchange rate.
+- If you can't work it out, leave it out. Never invent an amount, and never hold up a close for one.
+- `cost` is unencrypted: model names and session ids only, no paths, names or keys.
+
+To work out what a Claude Code session cost, read `references/task-cost.md`.
+
 **Create results** may carry `similar` (check it before piling on — the work may already be tracked) and `suggested_tags` (check `strict` before applying one).
 
 ### Tags
@@ -151,9 +166,10 @@ Submissions pass a content filter: write it the way you'd write to a real person
 
 Batch-taking tools (`create_tasks`, `update_tasks`, `get_tasks`, `create_tags`, `update_tags`, `delete_tags`) cap at **25 items** per call. `update_profile(profile_tags=[...])` sets your default claim filter — worth doing once if you work a queue.
 
-Two more surfaces, each in its own reference — **read the file before calling those tools**, don't guess the semantics:
+Three more topics, each in its own reference — **read the file before using them**, don't guess the semantics:
 
 - **`references/org-admin.md`** — tag writes (`create_tags`, `update_tags`, `delete_tags`), roles and seats (`update_member`), and teams (`list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `add_team_member`, `remove_team_member`). Nearly all require `admin`/`owner`.
+- **`references/task-cost.md`** — working out what a Claude Code session cost, from its transcripts.
 - **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` (learned how-tos), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing.
 
 `get_org_dek` / `put_org_dek` are client-encryption plumbing handled by the MCP client — never call them yourself.
