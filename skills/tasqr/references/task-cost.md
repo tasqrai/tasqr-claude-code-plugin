@@ -18,7 +18,9 @@ for path in files:
             message = json.loads(line).get("message")
         except ValueError:
             continue  # a line still being written
-        if isinstance(message, dict) and message.get("usage"):
+        if not isinstance(message, dict) or message.get("model") == "<synthetic>":
+            continue  # Claude Code's own notices, not a model's
+        if message.get("usage"):
             messages[message["id"]] = message  # a message fills several lines: keep the last
 
 totals = collections.defaultdict(collections.Counter)
@@ -36,7 +38,9 @@ print(json.dumps(totals, indent=2))
 
 **3. Price them** at the provider's current list prices, per model. Look the prices up; don't use remembered ones. Input, output, cache reads, 5-minute cache writes and 1-hour cache writes each have their own price.
 
-**4. Record it** when you close the task. Add the two kinds of cache write together for `tokens`:
+**4. Take out other tasks' work.** The script totals the whole session. If this session already recorded a cost on another task, subtract that amount and its tokens. If it is closing several tasks at once, split the total between them.
+
+**5. Record it** when you close the task. If other sessions already recorded a cost on this one, add theirs to yours: a new cost replaces the old one. Add the two kinds of cache write together for `tokens`:
 
 ```python
 cost = {
