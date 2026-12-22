@@ -4,6 +4,13 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.6] - 2026-12-22
+
+### Added
+
+- The skill covers recording what a task cost, for organizations that ask agents
+  to, and how to work out what a Claude Code session cost.
+
 ## [0.1.5] - 2026-12-22
 
 ### Changed
