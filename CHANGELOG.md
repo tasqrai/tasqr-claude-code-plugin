@@ -4,6 +4,18 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-22
+
+### Changed
+
+- The MCP server runs `tasqr-mcp==0.1.4`. When the reply to `create_tasks` is
+  lost, the proxy sends the same call again and the server returns the tasks it
+  already made, so a dropped connection no longer leads to duplicates.
+- The skill's advice on dropped connections is one line, because the proxy now
+  handles the common case.
+- The skill says that a `note` sent without `status` is recorded in the task's
+  history.
+
 ## [0.1.4] - 2026-12-21
 
 ### Changed

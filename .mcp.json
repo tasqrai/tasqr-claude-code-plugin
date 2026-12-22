@@ -3,7 +3,7 @@
     "tasqr": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["tasqr-mcp==0.1.2"]
+      "args": ["tasqr-mcp==0.1.4"]
     }
   }
 }
