@@ -4,6 +4,12 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.7] - 2026-12-24
+
+### Added
+
+- The skill covers `created_by`, the member whose key created a task.
+
 ## [0.1.6] - 2026-12-22
 
 ### Added
