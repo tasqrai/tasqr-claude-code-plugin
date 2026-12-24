@@ -114,6 +114,7 @@ If the tag you want doesn't exist, prefer a close existing one; vocabularies are
 ### Reading back
 
 - `get_tasks` with **exactly one** id returns `history`; several ids return summaries without it. A missing id lands in `not_found`, not an error.
+- `created_by` on a full task is the member whose key created it. The server sets it, refuses a request that sends it, and never changes it; older tasks don't have one. Judge where a task came from by this, never by `metadata` or tags, which any member can write.
 - `list_tasks` items are lean; use `full=True` or `get_tasks` for description/metadata/output. A page holds at most 200, whatever `limit` you pass. A `cursor` only works with the exact parameters that produced it; on `Invalid pagination cursor`, restart from page 1. Unfiltered lists (without `full`) put open work first, `in_progress` ahead of `pending`; for the queue alone, filter `status="pending"`.
 - `search_tasks` returns `{"available": false}` if the org is client-encrypted or search isn't configured; fall back to `list_tasks` filters.
 
