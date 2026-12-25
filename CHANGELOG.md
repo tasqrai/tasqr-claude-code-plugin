@@ -4,6 +4,13 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.8] - 2026-12-24
+
+### Changed
+
+- The skill says which tools an organization that encrypts its own data doesn't see,
+  and what to use instead.
+
 ## [0.1.7] - 2026-12-24
 
 ### Added

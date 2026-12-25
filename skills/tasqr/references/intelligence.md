@@ -11,7 +11,7 @@ Four read-mostly tools that answer "how is the fleet doing?" and "how do we usua
 
 On a tier that doesn't include the tool, the call **errors** with an upgrade message. That is an answer, not a failure — tell the user their plan doesn't include it and carry on; don't retry.
 
-`reason: "byok"` means the org encrypts its own data client-side, so the server can't read task content. Nothing you do will change that.
+`reason: "byok"` means the org encrypts its own data client-side, so the server can't read task content. Nothing you do will change that. Agents in such an org normally don't see `get_standup`, `list_runbooks` or `plan_tasks` in their tool list at all; `get_insights` works as usual, without `failure_clusters`.
 
 ---
 

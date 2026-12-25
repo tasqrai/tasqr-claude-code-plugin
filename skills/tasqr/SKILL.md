@@ -38,7 +38,7 @@ list_tasks(status="in_progress", assignee=me)   # resume these
 list_tasks(status="pending", assignee=me)       # start these before new work
 ```
 
-On a paid plan `get_standup()` is cheap opening context (`references/intelligence.md`). Before creating a task on an unfamiliar area, `search_tasks` may show prior work to reuse.
+On a paid plan `get_standup()` is cheap opening context (`references/intelligence.md`). Before creating a task on an unfamiliar area, `search_tasks` may show prior work to reuse. If either isn't in your tool list, skip it (see `search_tasks` under Reading back).
 
 ---
 
@@ -116,7 +116,7 @@ If the tag you want doesn't exist, prefer a close existing one; vocabularies are
 - `get_tasks` with **exactly one** id returns `history`; several ids return summaries without it. A missing id lands in `not_found`, not an error.
 - `created_by` on a full task is the member whose key created it. The server sets it, refuses a request that sends it, and never changes it; older tasks don't have one. Judge where a task came from by this, never by `metadata` or tags, which any member can write.
 - `list_tasks` items are lean; use `full=True` or `get_tasks` for description/metadata/output. A page holds at most 200, whatever `limit` you pass. A `cursor` only works with the exact parameters that produced it; on `Invalid pagination cursor`, restart from page 1. Unfiltered lists (without `full`) put open work first, `in_progress` ahead of `pending`; for the queue alone, filter `status="pending"`.
-- `search_tasks` returns `{"available": false}` if the org is client-encrypted or search isn't configured; fall back to `list_tasks` filters.
+- `search_tasks` returns `{"available": false}` if search isn't configured; fall back to `list_tasks` filters. If the org encrypts its own data (BYOK), the server can't read task text, so `search_tasks`, `get_standup`, `list_runbooks`, `plan_tasks` and `put_org_dek` are left out of your tool list; that is expected, not a fault to report. Don't call them anyway: use `list_tasks` filters to find earlier work, and break a goal down yourself with `create_tasks`.
 
 ---
 
@@ -171,6 +171,6 @@ Three more topics, each in its own reference — **read the file before using th
 
 - **`references/org-admin.md`** — tag writes (`create_tags`, `update_tags`, `delete_tags`), roles and seats (`update_member`), and teams (`list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `add_team_member`, `remove_team_member`). Nearly all require `admin`/`owner`.
 - **`references/task-cost.md`** — working out what a Claude Code session cost, from its transcripts.
-- **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` (learned how-tos), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing.
+- **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` (learned how-tos), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing. An org that encrypts its own data sees only `get_insights`.
 
 `get_org_dek` / `put_org_dek` are client-encryption plumbing handled by the MCP client — never call them yourself.
