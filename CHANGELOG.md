@@ -6,10 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-25
+
 ### Added
 
 - The skill covers handwritten runbooks: reading one by name, and what admins should
   know before writing, editing or deleting one.
+- The skill covers `suggest_runbook_change`: proposing a fix to a runbook that turned out
+  wrong, and reviewing, accepting or dismissing a suggestion with the user.
 
 ## [0.1.8] - 2026-12-24
 
