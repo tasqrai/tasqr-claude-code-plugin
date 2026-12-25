@@ -1,6 +1,6 @@
 # Tasqr org administration
 
-Tag writes, member roles and seats, teams, and handwritten runbooks. **Nearly everything here requires the `admin` or `owner` role** — roles *within the user's org*, not Tasqr staff. If a call is rejected for role, don't work around it: do the closest thing that doesn't need admin, and tell the user an org admin has to make the change.
+Tag and project writes, member roles and seats, teams, and handwritten runbooks. **Nearly everything here requires the `admin` or `owner` role** — roles *within the user's org*, not Tasqr staff. If a call is rejected for role, don't work around it: do the closest thing that doesn't need admin, and tell the user an org admin has to make the change.
 
 If your key carries the `user` role, most of these tools won't appear in your tool list at all. That's the server hiding what you can't call, not a broken connection.
 
@@ -36,6 +36,24 @@ delete_tags(names=["backend", "infra"])   # leaves existing task tags untouched
 - Seeded at org creation: `bug`, `feature`, `feedback`, `improvement`, `docs`, `chore`, `question`.
 
 **Prefer reusing a near-miss tag over creating a new one.** Ceilings are tight and a sprawling vocabulary is worse than an imperfect match.
+
+### Projects
+
+A project is a tag marked `project: true`. There are no separate tools for it:
+
+```python
+create_tags(tags=[{"name": "billing", "project": True, "display_name": "Billing",
+                   "description": "Invoices, plans and payments."}])
+update_tags(tags=[{"name": "storefront", "project": True}])   # tasks tagged "storefront" now belong to it
+update_tags(tags=[{"name": "billing", "archived": True}])     # no new tasks; keeps the ones it has
+update_tags(tags=[{"name": "storefront", "project": False}])  # a plain tag again
+```
+
+- **If the org already tags tasks by product or client, mark those tags** instead of creating projects and moving tasks. No task is rewritten, and it can be undone.
+- `name` is the key and can't change. `display_name` (max 64 chars) is what people see.
+- A task with two tags that become projects belongs to the first; the second still shows as a tag. Set its `project` to settle it.
+- To retire a project, archive it. Deleting its tag leaves its tasks with no project, and its runbooks can then go to any task.
+- Projects count toward the tag ceiling.
 
 ---
 
