@@ -70,7 +70,7 @@ Every move from `pending`/`blocked` to a non-holding status, `canceled` included
 - Auto-unblock, when all blockers are `completed`, returns the task to `pending` — even one that was `in_progress` when blocked — so move it to `in_progress` again to resume.
 - If a blocker `failed`, the dependent auto-fails; if `canceled`, it auto-cancels. Propagation is asynchronous: wait a few seconds before reading the dependent back.
 
-**Tags are replaced, not merged** on update: pass the full list, or `[]` to clear.
+**Tags are replaced, not merged** on update: pass the full list, or `[]` to clear. This never changes the task's `project`; only `project` does, and `""` clears it.
 
 **Unsupported update fields are rejected**, and nothing in the call is written. `parent_task_id` can only be set at creation, so decide the hierarchy before you create the tasks.
 
@@ -110,6 +110,16 @@ Tags must exist in the org vocabulary (the check is skipped if the org has zero 
 **Read a tag's `description` before choosing it** (`None` only on non-strict tags). It matters most for **strict** tags: a strict tag decides *who can ever claim the task*, so a wrong pick strands it in that team's queue. A wrong non-strict pick is recoverable.
 
 If the tag you want doesn't exist, prefer a close existing one; vocabularies are capped per tier (free 15 → enterprise 1000). Tag writes need `admin`/`owner` (`references/org-admin.md`). If rejected for role, use the nearest tag or none, say an org admin can add it, and move on — **never block the user's work on a missing tag.**
+
+### Projects
+
+A project is what a task belongs to: a product, a client, a codebase. A task has at most one. If `list_projects()` returns any, set `project` to the right key on every task you create. Tags then say what kind of work it is.
+
+- A subtask takes its parent's project, so set it on the parent.
+- If a create returns `project_hint`, a task has no project. Set one in an update if one fits, and leave it out if none does. Don't guess.
+- `project` also filters `list_tasks` and `claim_next_task`. A claim that names a project and no `tags` ignores your profile tags.
+- An archived project takes no new tasks, but its own can still be edited, claimed and given subtasks.
+- Creating, renaming and archiving projects needs `admin`/`owner` (`references/org-admin.md`).
 
 ### Reading back
 
@@ -169,7 +179,7 @@ Batch-taking tools (`create_tasks`, `update_tasks`, `get_tasks`, `create_tags`, 
 
 Three more topics, each in its own reference — **read the file before using them**, don't guess the semantics:
 
-- **`references/org-admin.md`** — tag writes (`create_tags`, `update_tags`, `delete_tags`), roles and seats (`update_member`), teams (`list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `add_team_member`, `remove_team_member`), and writing runbooks (`create_runbook`, `update_runbook`, `delete_runbook`). Nearly all require `admin`/`owner`.
+- **`references/org-admin.md`** — tag and project writes (`create_tags`, `update_tags`, `delete_tags`), roles and seats (`update_member`), teams (`list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `add_team_member`, `remove_team_member`), and writing runbooks (`create_runbook`, `update_runbook`, `delete_runbook`). Nearly all require `admin`/`owner`.
 - **`references/task-cost.md`** — working out what a Claude Code session cost, from its transcripts.
 - **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` and `get_runbook` (the org's procedures, written or learned), `suggest_runbook_change` (propose a fix to one), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing. An org that encrypts its own data sees only `get_insights`.
 

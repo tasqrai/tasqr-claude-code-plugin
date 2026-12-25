@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-25
+
+### Added
+
+- The skill covers projects: setting one on tasks, claiming from one, and how admins
+  make a tag a project.
+
 ## [0.1.9] - 2026-12-25
 
 ### Added
