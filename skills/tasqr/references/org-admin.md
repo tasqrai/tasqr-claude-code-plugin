@@ -116,4 +116,6 @@ delete_runbook(name="deploy-api", base_version=rb["version"])              # per
 - `base_version` is a number, the `version` you read. If the call is refused as out of date, someone else edited it: read it again and redo your change on their text. Don't just resend with the new number.
 - Repeating the same create or update after a dropped connection is safe.
 - The current version and the 5 before it are kept. To undo an edit, `get_runbook(name, version=N)` and save that text with `update_runbook`.
+- **Suggested changes** come from members and, on pro and enterprise, from Tasqr's weekly job. Read one with `get_runbook(name, suggestion_id=...)` and show the user what would change and why. **Accept or dismiss only when the user has decided:** `update_runbook(name, base_version, suggestion_id=...)` accepts, with `topic` or `body` to change it first; add `dismiss=True` to turn it down. If the runbook was edited since, send the full text to save.
+- Text with hidden characters is refused, and the error names the character. Remove it rather than working around it.
 - **Confirm with the user before `delete_runbook`.** It can't be undone. It is also the only way to remove a secret saved by mistake.

@@ -171,6 +171,6 @@ Three more topics, each in its own reference — **read the file before using th
 
 - **`references/org-admin.md`** — tag writes (`create_tags`, `update_tags`, `delete_tags`), roles and seats (`update_member`), teams (`list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `add_team_member`, `remove_team_member`), and writing runbooks (`create_runbook`, `update_runbook`, `delete_runbook`). Nearly all require `admin`/`owner`.
 - **`references/task-cost.md`** — working out what a Claude Code session cost, from its transcripts.
-- **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` and `get_runbook` (the org's procedures, written or learned), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing. An org that encrypts its own data sees only `get_insights`.
+- **`references/intelligence.md`** — `get_insights` (flow health), `get_standup` (fleet report), `list_runbooks` and `get_runbook` (the org's procedures, written or learned), `suggest_runbook_change` (propose a fix to one), `plan_tasks` (draft a grounded task graph). All tier-gated; each degrades to a clear "unavailable" response rather than failing. An org that encrypts its own data sees only `get_insights`.
 
 `get_org_dek` / `put_org_dek` are client-encryption plumbing handled by the MCP client — never call them yourself.
