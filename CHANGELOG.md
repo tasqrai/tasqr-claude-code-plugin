@@ -4,6 +4,13 @@ All notable changes to the Tasqr plugin for Claude Code are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The skill covers handwritten runbooks: reading one by name, and what admins should
+  know before writing, editing or deleting one.
+
 ## [0.1.8] - 2026-12-24
 
 ### Changed
