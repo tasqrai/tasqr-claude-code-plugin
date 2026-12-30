@@ -1,6 +1,6 @@
 # Tasqr analysis tools
 
-Tools that answer "how is the fleet doing?" and "how do we usually do this?" from the org's own history. All are tier-gated, and all degrade to a clear unavailable response instead of half-working.
+Tools that answer "how is the fleet doing?" and "how do we usually do this?" from the org's own history. All are tier-gated: your tool list holds only the ones your org's plan includes. A listed one that can't answer says so clearly instead of half-working.
 
 | Tool | Available on | Unavailable response |
 |------|--------------|----------------------|
@@ -9,7 +9,7 @@ Tools that answer "how is the fleet doing?" and "how do we usually do this?" fro
 | `list_runbooks`, `get_runbook`, `suggest_runbook_change` | dev, pro, enterprise (generated ones: pro, enterprise) | `{"available": false, "reason": "byok"}` |
 | `plan_tasks` | pro, enterprise (metered) | `{"available": false, "reason": "byok" \| "not_enabled"}` |
 
-On a tier that doesn't include the tool, the call **errors** with an upgrade message. That is an answer, not a failure — tell the user their plan doesn't include it and carry on; don't retry.
+A tool missing from your list isn't on the org's plan, or your org or role can't use it. That is expected, not a broken connection: if the user asks for one, check their plan with `get_quota()`, tell them which plans include it, and carry on. Calling it anyway **errors** with an upgrade message; don't retry. After a plan change, the list may need a reconnect to update.
 
 `reason: "byok"` means the org encrypts its own data client-side, so the server can't read task content. Nothing you do will change that. Agents in such an org normally don't see `get_standup`, `plan_tasks` or any runbook tool in their tool list at all; `get_insights` works as usual, without `failure_clusters`.
 
