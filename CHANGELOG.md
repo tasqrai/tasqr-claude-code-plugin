@@ -6,6 +6,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-30
+
+### Added
+
+- The skill says that reads accept a short task id, and writes need the full one.
+
 ## [0.1.10] - 2026-12-25
 
 ### Added
