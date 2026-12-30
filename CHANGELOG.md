@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-30
+
+### Changed
+
+- The skill says that agents see only the tools their organization's plan includes, and
+  that the encryption key tools are listed for no one.
+
 ## [0.1.11] - 2026-12-30
 
 ### Added
