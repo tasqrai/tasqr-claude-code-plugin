@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.14] - Unreleased
+
+### Changed
+
+- The skill has agents link a task's id, and put the full address in a commit message
+  that names a task.
+
 ## [0.1.13] - 2026-12-30
 
 ### Added
