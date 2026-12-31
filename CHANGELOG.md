@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-30
+
+### Added
+
+- The skill gives the limits on a task's tags, and on the size and nesting of `metadata`
+  and `output`.
+
 ## [0.1.12] - 2026-12-30
 
 ### Changed
