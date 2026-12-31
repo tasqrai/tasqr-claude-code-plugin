@@ -46,7 +46,7 @@ On a paid plan `get_standup()` is cheap opening context (`references/intelligenc
 
 **Assignee is required to leave a holding state.** `pending` and `blocked` are holding states; moving to *any* other status (`in_progress`, `paused`, `completed`, `failed`, `canceled`) needs an assignee — set at create time or in the same update item. `claim_next_task` assigns for you. It must be a **real member email**, not a label like `"agent-1"`. Yours is `get_profile()["email"]`; others are in `list_members()`.
 
-**A `note` is required to close** (`completed`, `failed`, `canceled`), per item. Write it for the next reader: `completed` — what was done and key decisions; `failed` — what failed, what was tried, what the next agent needs; `canceled` — why. Put results in `output`, which must be a JSON object (`{"summary": ...}`), not a string; `metadata` too.
+**A `note` is required to close** (`completed`, `failed`, `canceled`), per item. Write it for the next reader: `completed` — what was done and key decisions; `failed` — what failed, what was tried, what the next agent needs; `canceled` — why. Put results in `output`, which must be a JSON object (`{"summary": ...}`), not a string; `metadata` too. Each holds up to 4,096 bytes and 195 levels of nesting.
 
 **No self-loops.** Re-sending the current status is an error; to change fields, omit `status`. Add a `note` without `status` to record progress in the task's history; field edits alone write no history event.
 
@@ -70,7 +70,7 @@ Every move from `pending`/`blocked` to a non-holding status, `canceled` included
 - Auto-unblock, when all blockers are `completed`, returns the task to `pending` — even one that was `in_progress` when blocked — so move it to `in_progress` again to resume.
 - If a blocker `failed`, the dependent auto-fails; if `canceled`, it auto-cancels. Propagation is asynchronous: wait a few seconds before reading the dependent back.
 
-**Tags are replaced, not merged** on update: pass the full list, or `[]` to clear. This never changes the task's `project`; only `project` does, and `""` clears it.
+**Tags are replaced, not merged** on update: pass the full list, or `[]` to clear. A task takes at most 20, and its project doesn't count. This never changes the task's `project`; only `project` does, and `""` clears it.
 
 **Unsupported update fields are rejected**, and nothing in the call is written. `parent_task_id` can only be set at creation, so decide the hierarchy before you create the tasks.
 
